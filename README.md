@@ -302,6 +302,12 @@ contracts:
         salt: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
 ```
 
+Validate a configuration file locally before deploying:
+
+```sh
+soroforge validate --config soroforge.yaml
+```
+
 **Networks.** Any number, named freely. The passphrase is required rather than
 inferred from the name — it's mixed into every signature, so a wrong value
 produces a transaction that's invalid on the network you meant to use, and a

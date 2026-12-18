@@ -985,6 +985,44 @@ func TestParseSalt(t *testing.T) {
 		_, err := ParseSalt("zz")
 		assert.ErrorContains(t, err, "not valid hex")
 	})
+
+	edgeCases := []struct {
+		name    string
+		input   string
+		wantErr string
+	}{
+		{
+			name:    "empty input rejected",
+			input:   "",
+			wantErr: "32 bytes",
+		},
+		{
+			name:    "whitespace only rejected",
+			input:   "   ",
+			wantErr: "32 bytes",
+		},
+		{
+			name:    "odd-length hex rejected",
+			input:   "001",
+			wantErr: "not valid hex",
+		},
+		{
+			name:  "surrounding whitespace trimmed",
+			input: "  0x00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff  ",
+		},
+	}
+	for _, tc := range edgeCases {
+		t.Run(tc.name, func(t *testing.T) {
+			salt, err := ParseSalt(tc.input)
+			if tc.wantErr != "" {
+				assert.ErrorContains(t, err, tc.wantErr)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, byte(0x00), salt[0])
+			assert.Equal(t, byte(0xff), salt[31])
+		})
+	}
 }
 
 func ExampleParseSalt() {
